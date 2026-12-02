@@ -2,7 +2,7 @@
 
 import os
 import json
-from config import VOTING_OPEN
+from config import VOTING_OPEN, VIRTUES, VIRTUES_FILE
 from collections import Counter
 from flask import Flask, render_template, request, redirect, url_for, session, flash
 
@@ -214,6 +214,9 @@ def vote():
             "La votación ya está cerrada. Solo puedes ver tu votación registrada.",
             "info"
         )
+        return redirect(url_for("vote"))
+
+    if request.method == "POST":
         if submissions >= MAX_SUBMISSIONS_PER_USER:
             flash("Ya has utilizado tu voto y tu cambio. No puedes modificarlo nuevamente.", "error")
             return redirect(url_for("vote"))
@@ -271,7 +274,7 @@ def vote():
         else:
             flash("Tu voto ha sido ACTUALIZADO. Ya no podrás cambiarlo de nuevo.", "success")
 
-        return redirect(url_for("vote"))
+        return redirect(url_for("virtues"))
 
     can_still_edit = submissions < MAX_SUBMISSIONS_PER_USER
 
@@ -280,6 +283,7 @@ def vote():
 
     return render_template(
         "vote.html",
+        has_award_vote=all(i in existing_votes for i in range(len(CATEGORIES))),
         category_data=category_data,
         candidates_data=candidates_data,
         category_desc=CATEGORY_DESCRIPTIONS,
@@ -294,6 +298,67 @@ def vote():
         username=session.get("username"),
         is_admin=session.get("is_admin", False),
     )
+
+
+
+@app.route("/virtues", methods=["GET", "POST"])
+def virtues():
+    user = get_current_user()
+    if not user:
+        return redirect(url_for("login"))
+    user_id = user["id"]
+    voted = {v["category_index"] for v in get_all_votes() if v["user_id"] == user_id}
+    if not set(range(len(CATEGORIES))).issubset(voted):
+        flash("Primero debes votar en todas las categorías.", "info")
+        return redirect(url_for("vote"))
+    data = load_json(VIRTUES_FILE, {"ballots": {}})
+    ballots = data["ballots"]
+    key = str(user_id)
+    previous = ballots.get(key, {})
+    submissions = previous.get("submissions", 0)
+    editable = VOTING_OPEN and submissions < MAX_SUBMISSIONS_PER_USER
+    if request.method == "POST":
+        if not editable:
+            flash("No puedes modificar este reconocimiento.", "error")
+            return redirect(url_for("virtues"))
+        selections = {}
+        for i, name in enumerate(CANDIDATES):
+            values = [request.form.get(f"virtue_{i}_{j}", "") for j in (1, 2)]
+            chosen = [v for v in values if v]
+            if any(v not in VIRTUES for v in chosen) or len(chosen) != len(set(chosen)):
+                flash("Selecciona virtudes válidas y diferentes para cada persona.", "error")
+                return redirect(url_for("virtues"))
+            selections[name] = chosen
+        ballots[key] = {"submissions": submissions + 1, "selections": selections}
+        save_json(VIRTUES_FILE, data)
+        flash("Reconocimiento guardado correctamente.", "success")
+        return redirect(url_for("virtues"))
+    return render_template("virtues.html", candidates=list(enumerate(CANDIDATES)),
+        virtues=VIRTUES, selections=previous.get("selections", {}), editable=editable,
+        submissions=submissions, max_submissions=MAX_SUBMISSIONS_PER_USER,
+        voting_open=VOTING_OPEN, primary_blue=PRIMARY_BLUE, accent_yellow=ACCENT_YELLOW,
+        white=WHITE, username=user["username"], is_admin=user.get("is_admin", False))
+
+
+@app.route("/admin/virtues")
+def admin_virtues():
+    user = get_current_user()
+    if not user or not user.get("is_admin", False):
+        return redirect(url_for("vote"))
+    ballots = load_json(VIRTUES_FILE, {"ballots": {}})["ballots"]
+    counts = {name: Counter() for name in CANDIDATES}
+    for ballot in ballots.values():
+        for name, chosen in ballot.get("selections", {}).items():
+            if name in counts:
+                counts[name].update(set(chosen).intersection(VIRTUES))
+    rows = []
+    for name, counter in counts.items():
+        ranked = sorted(counter.items(), key=lambda x: (-x[1], x[0]))
+        tie = len(ranked) > 2 and ranked[1][1] == ranked[2][1]
+        rows.append((name, ranked, tie))
+    return render_template("admin_virtues.html", rows=rows, total=len(ballots),
+        voting_open=VOTING_OPEN, primary_blue=PRIMARY_BLUE, accent_yellow=ACCENT_YELLOW,
+        white=WHITE, username=user["username"], is_admin=True)
 
 
 @app.route("/nominated")

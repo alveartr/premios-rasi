@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block extra_head %}
+<style>
+.virtue-row {display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #eee;}
+@media(max-width:600px){.virtue-row{grid-template-columns:1fr 1fr}.virtue-row strong{grid-column:1/-1}}
+</style>
+{% endblock %}
+{% block content %}
+<h1>Así te vemos</h1>
+<p>Porque a veces los demás reconocen en nosotros virtudes que nosotros mismos no alcanzamos a ver.</p>
+<p>Selecciona hasta dos virtudes por persona, incluso para ti. Puedes dejar ambas opciones en blanco.</p>
+<p>Envíos usados: {{ submissions }} / {{ max_submissions }}</p>
+{% if not editable %}<p>Solo puedes consultar tus selecciones.</p>{% endif %}
+<form method="post" id="virtues-form">
+{% for i, name in candidates %}
+{% set selected = selections.get(name, []) %}
+<div class="virtue-row">
+<strong>{{ name }}</strong>
+{% for j in [1,2] %}
+<select name="virtue_{{ i }}_{{ j }}" aria-label="Virtud {{ j }} de {{ name }}" {% if not editable %}disabled{% endif %}>
+<option value="">-- Virtud {{ j }} (opcional) --</option>
+{% for virtue in virtues %}<option value="{{ virtue }}" {% if selected|length >= j and selected[j-1] == virtue %}selected{% endif %}>{{ virtue }}</option>{% endfor %}
+</select>
+{% endfor %}
+</div>
+{% endfor %}
+{% if editable %}<p><button class="btn" type="submit">Guardar reconocimiento</button></p>{% endif %}
+</form>
+<p><a href="{{ url_for('vote') }}">Volver a los premios</a></p>
+<script>
+document.querySelectorAll('.virtue-row').forEach(row => {
+ const [a,b] = row.querySelectorAll('select');
+ function sync(){for(const [x,y] of [[a,b],[b,a]]) for(const o of x.options) o.disabled = !!o.value && o.value === y.value;}
+ a.addEventListener('change',sync); b.addEventListener('change',sync); sync();
+});
+</script>
+{% endblock %}

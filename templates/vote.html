@@ -59,7 +59,7 @@
     {% if voting_open %}
 
     {% if can_still_edit %}
-        <button type="submit" {% if not voting_open %}disabled{% endif %} class="btn">Guardar voto</button>
+        <button type="submit" {% if not voting_open %}disabled{% endif %} class="btn">Guardar voto y continuar</button>
     {% else %}
         <p style="font-size:0.9rem; color:#b00; margin-top:10px;">
             Ya has usado tu voto y tu cambio. No puedes modificar las selecciones.
@@ -69,4 +69,7 @@
     {% endif %}
     
 </form>
+{% if has_award_vote %}
+<p><a class="btn" href="{{ url_for('virtues') }}">Continuar a Así te vemos</a></p>
+{% endif %}
 {% endblock %}

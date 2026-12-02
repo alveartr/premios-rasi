@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Así te vemos — Resultados</h1>
+<p>Reconocimientos enviados: {{ total }}</p>
+<p>Las dos primeras virtudes son las más votadas. Los empates en el segundo puesto requieren revisión.</p>
+<table><thead><tr><th>Participante</th><th>Virtudes destacadas</th><th>Detalle</th></tr></thead><tbody>
+{% for name, ranked, tie in rows %}<tr><td>{{ name }}</td><td>{% for virtue, count in ranked[:2] %}{{ virtue }} ({{ count }}){% if not loop.last %}, {% endif %}{% else %}Sin votos{% endfor %}{% if tie %}<br><strong>Empate: revisar</strong>{% endif %}</td><td><details><summary>Ver votos</summary>{% for virtue, count in ranked %}<div>{{ virtue }}: {{ count }}</div>{% else %}Sin votos{% endfor %}</details></td></tr>{% endfor %}
+</tbody></table>
+{% endblock %}

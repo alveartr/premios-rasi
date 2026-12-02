@@ -162,11 +162,12 @@
             Sesión: <strong>{{ username }}</strong>
             <a href="{{ url_for('vote') }}">Votar</a>
             <a href="{{ url_for('nominated') }}">Nominados</a>
-            {% if is_admin %}
-                <a href="{{ url_for('admin_results') }}">Resultados (admin)</a>
+            {% if is_admin or not voting_open %}
+                <a href="{{ url_for('admin_results') }}">Resultados</a>
             {% endif %}
             {% if is_admin %}
               <a href="{{ url_for('admin_presentation') }}">Presentación</a>
+              <a href="{{ url_for('admin_virtues') }}">Resultados virtudes</a>
             {% endif %}            
             <a href="{{ url_for('logout') }}">Salir</a>
         {% endif %}

@@ -106,5 +106,5 @@ VIRTUES = sorted([
 ])
 VIRTUES_FILE = "virtues.json"
 
-VOTING_OPEN = False  # True = se puede votar / False = votación cerrada
+VOTING_OPEN = True  # True = se puede votar / False = votación cerrada
 

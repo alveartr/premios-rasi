@@ -134,6 +134,9 @@
             color: #333;
             margin-left: 6px;
         }
+        .step-track a {font-size:.8rem;padding:7px 13px;border:1px solid #ffffff40;border-radius:30px;color:#fff;text-decoration:none;}
+    .step-track a:hover {background:#ffffff20;}
+    .step-track [aria-disabled="true"] {opacity:.55;}
     </style>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/premios.css') }}">
     {% block extra_head %}{% endblock %}
@@ -146,33 +149,21 @@
              style="height:40px;">
         <h1>Premios Leyendas de RASI</h1>
     </div>
-
     <div class="user-info">
         {% if username %}
             Sesión: <strong>{{ username }}</strong>
-
-            {% if is_admin %}
-
-                <a href="{{ url_for('vote') }}">Votar</a>
+            <a href="{{ url_for('vote') }}">{{ nav_vote_label }}</a>
+            {% if is_admin or not voting_open %}
                 <a href="{{ url_for('nominated') }}">Nominados</a>
+            {% endif %}
+            {% if is_admin %}
                 <a href="{{ url_for('admin_results') }}">Resultados</a>
                 <a href="{{ url_for('admin_virtues') }}">Resultados Virtudes</a>
                 <a href="{{ url_for('admin_presentation') }}">Presentación</a>
-
-            {% elif voting_open %}
-
-                <a href="{{ url_for('vote') }}">Votar</a>
-
-            {% else %}
-
-                <a href="{{ url_for('nominated') }}">Nominados</a>
-
             {% endif %}
-
             <a href="{{ url_for('logout') }}">Salir</a>
         {% endif %}
     </div>
-
 </header>
 <main>
     {% with messages = get_flashed_messages(with_categories=true) %}

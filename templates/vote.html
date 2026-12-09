@@ -3,11 +3,11 @@
 {% block content %}
 <section class="ballot-hero">
   <div class="eyebrow">01 / 02 · PREMIOS LEYENDAS</div>
-  <h1>Es momento de elegir</h1>
+  <h1>{{ "Es momento de elegir" if can_still_edit else "Mis votos · Premios" }}</h1>
   <p>Reconoce a quienes hacen especial cada día en RASI.</p>
-  <div class="step-track"><span class="active">01 · Premios</span><span>02 · Así te vemos</span></div>
+  <div class="step-track"><span class="active" aria-current="page">01 · Premios</span>{% if has_award_vote or not voting_open %}<a href="{{ url_for('virtues') }}">02 · Así te vemos</a>{% else %}<span aria-disabled="true">02 · Así te vemos</span>{% endif %}</div>
 </section>
-{% if not voting_open %}<p class="notice">La votación se ha cerrado.</p>{% else %}
+{% if not voting_open %}<p class="notice">La votación se ha cerrado. Puedes consultar tus votos registrados.</p>{% else %}
 <div class="ballot-meta"><div><strong>Tu votación</strong><p>Selecciona un candidato en cada categoría. Todas son obligatorias.</p></div><span class="counter">Envíos: {{ submissions }} / {{ max_submissions }}</span></div>
 {% endif %}
 <form method="post" id="award-form">
@@ -30,7 +30,7 @@
   <div class="ballot-actions"><div class="progress-wrap"><span id="progress-label" aria-live="polite"></span><progress id="award-progress" value="0" max="1"></progress></div><button type="submit" class="btn primary-action">Guardar voto y continuar →</button></div>
   {% elif voting_open %}<p class="notice">Ya has utilizado todos tus envíos. Tus selecciones están en modo consulta.</p>{% endif %}
 </form>
-{% if has_award_vote %}<p><a class="btn secondary-action" href="{{ url_for('virtues') }}">Continuar a Así te vemos →</a></p>{% endif %}
+{% if has_award_vote or not voting_open %}<p><a class="btn secondary-action" href="{{ url_for('virtues') }}">Continuar a Así te vemos →</a></p>{% endif %}
 <script>
 const form = document.getElementById('award-form');
 const fields = [...form.querySelectorAll('select')];

@@ -7,10 +7,10 @@
 </style>
 {% endblock %}
 {% block content %}
-<section class="ballot-hero"><div class="eyebrow">02 / 02 · RECONOCIMIENTO</div><h1>Así te vemos</h1><p>Porque a veces los demás reconocen en nosotros virtudes que nosotros mismos no alcanzamos a ver.</p><div class="step-track"><span>01 · Premios</span><span class="active">02 · Así te vemos</span></div></section>
+<section class="ballot-hero"><div class="eyebrow">02 / 02 · RECONOCIMIENTO</div><h1>Así te vemos</h1><p>Porque a veces los demás reconocen en nosotros virtudes que nosotros mismos no alcanzamos a ver.</p><div class="step-track"><a href="{{ url_for('vote') }}">01 · Premios</a><span class="active" aria-current="page">02 · Así te vemos</span></div></section>
 <p>Selecciona hasta dos virtudes por persona, incluso para ti. Puedes dejar ambas opciones en blanco.</p>
 <p>Envíos usados: {{ submissions }} / {{ max_submissions }}</p>
-{% if not editable %}<p>Solo puedes consultar tus selecciones.</p>{% endif %}
+{% if not editable %}<p>Solo puedes consultar tus selecciones. {% if not submissions %}No registraste reconocimientos.{% endif %}</p>{% endif %}
 <form method="post" id="virtues-form">
 {% for i, name in candidates %}
 {% set selected = selections.get(name, []) %}

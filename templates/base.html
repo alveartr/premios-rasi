@@ -135,28 +135,17 @@
             margin-left: 6px;
         }
     </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/premios.css') }}">
     {% block extra_head %}{% endblock %}
 </head>
-<body>
+<body class="{% block body_class %}{% endblock %}">
 <header>
     <div style="display:flex; align-items:center; gap:12px;">
         <img src="{{ url_for('static', filename='img/Logo_blanco.svg') }}"
              alt="Logo RASI"
              style="height:40px;">
-        <h1>AWARDS: No Filter</h1>
+        <h1>Premios Leyendas de RASI</h1>
     </div>
-    <!-- Centro: slogan -->
-    <div style="flex:1; text-align:center;">
-        <span style="
-            font-size:0.85rem;
-            font-style:italic;
-            color:#FADD7F;
-            opacity:0.9;
-            letter-spacing:0.4px;
-        ">
-            (lo que nadie admite, pero todos saben)
-        </span>
-    </div>    
     <div class="user-info">
         {% if username %}
             Sesión: <strong>{{ username }}</strong>
@@ -182,7 +171,7 @@
       {% endif %}
     {% endwith %}
 
-    <div class="card">
+    <div class="card {% block card_class %}{% endblock %}">
         {% block content %}{% endblock %}
     </div>
 </main>

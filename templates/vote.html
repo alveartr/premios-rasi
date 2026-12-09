@@ -1,75 +1,41 @@
 {% extends "base.html" %}
-
+{% block body_class %}ballot-page{% endblock %}
 {% block content %}
-
-<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px;">
-    
-    <h1 style="margin: 0;">
-        Votación
-    </h1>
-
-    {% if not voting_open %}
-        <div style="
-            color: #c62828;
-            font-size: 1.4rem;
-            font-weight: bold;
-            text-align: right;
-        ">
-            La votación se ha cerrado
-        </div>
-    {% endif %}
-
-</div>
-
-{% if voting_open %}
-
-<p style="font-size:0.9rem; color:#555; margin-top:4px;">
-    Selecciona un candidato para cada categoría. Es obligatorio votar en todas.
-</p>
-<p style="font-size:0.85rem; color:#444; margin-top:8px;">
-    Puedes enviar tu voto una vez y modificarlo <strong>solo una vez más</strong>.
-    <br>
-    Envios usados: <strong>{{ submissions }}</strong> / {{ max_submissions }}
-</p>
+<section class="ballot-hero">
+  <div class="eyebrow">01 / 02 · PREMIOS LEYENDAS</div>
+  <h1>Es momento de elegir</h1>
+  <p>Reconoce a quienes hacen especial cada día en RASI.</p>
+  <div class="step-track"><span class="active">01 · Premios</span><span>02 · Así te vemos</span></div>
+</section>
+{% if not voting_open %}<p class="notice">La votación se ha cerrado.</p>{% else %}
+<div class="ballot-meta"><div><strong>Tu votación</strong><p>Selecciona un candidato en cada categoría. Todas son obligatorias.</p></div><span class="counter">Envíos: {{ submissions }} / {{ max_submissions }}</span></div>
 {% endif %}
-
-<form method="post" style="margin-top:18px;">
-    {% for cat_index, category_name in category_data %}
-        <div class="category-block">
-            <div class="category-title">
-              {{ category_name }}
-              <span class="badge">Obligatorio</span>
-              <div style="font-size:0.75rem; font-style:italic; opacity:0.5; margin-top:4px;">
-                {{ category_desc[cat_index] }}
-              </div>
-            </div>            
-            <select name="category_{{ cat_index }}" {% if not can_still_edit %}disabled{% endif %} {% if not voting_open %}disabled{% endif %}>
-                <option value="">-- Selecciona un candidato --</option>
-                {% for cand_index, candidate_name in candidates_data %}
-                    {% set current_vote = existing_votes.get(cat_index) %}
-                    <option value="{{ cand_index }}"
-                        {% if current_vote is not none and current_vote == cand_index %}selected{% endif %}>
-                        {{ candidate_name }}
-                    </option>
-                {% endfor %}
-            </select>
-        </div>
-    {% endfor %}
-
-    {% if voting_open %}
-
-    {% if can_still_edit %}
-        <button type="submit" {% if not voting_open %}disabled{% endif %} class="btn">Guardar voto y continuar</button>
-    {% else %}
-        <p style="font-size:0.9rem; color:#b00; margin-top:10px;">
-            Ya has usado tu voto y tu cambio. No puedes modificar las selecciones.
-        </p>
-    {% endif %}
-
-    {% endif %}
-    
+<form method="post" id="award-form">
+  <div class="category-grid">
+  {% for cat_index, category_name in category_data %}
+    <div class="category-block">
+      <div class="category-number">{{ '%02d'|format(loop.index) }} <span>✦</span></div>
+      <label class="category-title" for="category_{{ cat_index }}">{{ category_name }}</label>
+      <p class="category-description">{{ category_desc[cat_index] }}</p>
+      <select id="category_{{ cat_index }}" name="category_{{ cat_index }}" required {% if not can_still_edit or not voting_open %}disabled{% endif %}>
+        <option value="">Selecciona un compañero(a)</option>
+        {% for cand_index, candidate_name in candidates_data %}
+        <option value="{{ cand_index }}" {% if existing_votes.get(cat_index) == cand_index %}selected{% endif %}>{{ candidate_name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  {% endfor %}
+  </div>
+  {% if voting_open and can_still_edit %}
+  <div class="ballot-actions"><div class="progress-wrap"><span id="progress-label" aria-live="polite"></span><progress id="award-progress" value="0" max="1"></progress></div><button type="submit" class="btn primary-action">Guardar voto y continuar →</button></div>
+  {% elif voting_open %}<p class="notice">Ya has utilizado todos tus envíos. Tus selecciones están en modo consulta.</p>{% endif %}
 </form>
-{% if has_award_vote %}
-<p><a class="btn" href="{{ url_for('virtues') }}">Continuar a Así te vemos</a></p>
-{% endif %}
+{% if has_award_vote %}<p><a class="btn secondary-action" href="{{ url_for('virtues') }}">Continuar a Así te vemos →</a></p>{% endif %}
+<script>
+const form = document.getElementById('award-form');
+const fields = [...form.querySelectorAll('select')];
+const bar = document.getElementById('award-progress');
+function updateProgress(){ if(!bar) return; const n=fields.filter(s=>s.value!== '').length; bar.max=fields.length||1; bar.value=n; document.getElementById('progress-label').textContent=`${n} de ${fields.length} categorías seleccionadas`; }
+form.addEventListener('change',updateProgress);updateProgress();
+</script>
 {% endblock %}

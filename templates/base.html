@@ -146,21 +146,33 @@
              style="height:40px;">
         <h1>Premios Leyendas de RASI</h1>
     </div>
+
     <div class="user-info">
         {% if username %}
             Sesión: <strong>{{ username }}</strong>
-            <a href="{{ url_for('vote') }}">Votar</a>
-            <a href="{{ url_for('nominated') }}">Nominados</a>
-            {% if is_admin or not voting_open %}
-                <a href="{{ url_for('admin_results') }}">Resultados</a>
-            {% endif %}
+
             {% if is_admin %}
-              <a href="{{ url_for('admin_presentation') }}">Presentación</a>
-              <a href="{{ url_for('admin_virtues') }}">Resultados virtudes</a>
-            {% endif %}            
+
+                <a href="{{ url_for('vote') }}">Votar</a>
+                <a href="{{ url_for('nominated') }}">Nominados</a>
+                <a href="{{ url_for('admin_results') }}">Resultados</a>
+                <a href="{{ url_for('admin_virtues') }}">Resultados Virtudes</a>
+                <a href="{{ url_for('admin_presentation') }}">Presentación</a>
+
+            {% elif voting_open %}
+
+                <a href="{{ url_for('vote') }}">Votar</a>
+
+            {% else %}
+
+                <a href="{{ url_for('nominated') }}">Nominados</a>
+
+            {% endif %}
+
             <a href="{{ url_for('logout') }}">Salir</a>
         {% endif %}
     </div>
+
 </header>
 <main>
     {% with messages = get_flashed_messages(with_categories=true) %}

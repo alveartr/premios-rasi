@@ -83,7 +83,7 @@ USERS = [
 
 # USUARIO ADMIN PARA VER RESULTADOS DETALLADOS
 ADMIN_USER = {
-    "username": "admin",
+    "username": "us_manager9",
     "password": "*R4s!;L3g3nd$26.",  # contraseña más segura
 }
 

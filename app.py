@@ -114,6 +114,64 @@ def get_current_user():
     return None
 
 
+def is_admin_user(user):
+    return bool(
+        user and user["username"] == ADMIN_USER["username"]
+    )
+
+
+@app.context_processor
+def inject_navigation_context():
+    user = get_current_user()
+
+    return {
+        "username": user["username"] if user else None,
+        "is_admin": is_admin_user(user),
+        "voting_open": VOTING_OPEN,
+    }
+
+
+@app.before_request
+def validate_access_permissions():
+    endpoint = request.endpoint
+
+    admin_endpoints = {
+        "admin_results",
+        "admin_virtues",
+        "admin_presentation",
+    }
+
+    protected_endpoints = admin_endpoints | {
+        "vote",
+        "virtues",
+        "nominated",
+    }
+
+    if endpoint not in protected_endpoints:
+        return None
+
+    user = get_current_user()
+
+    if not user:
+        return redirect(url_for("login"))
+
+    if is_admin_user(user):
+        return None
+
+    if endpoint in admin_endpoints:
+        flash("Acceso exclusivo para el administrador.", "error")
+        return redirect(
+            url_for("vote" if VOTING_OPEN else "nominated")
+        )
+
+    if endpoint == "nominated" and VOTING_OPEN:
+        return redirect(url_for("vote"))
+
+    if endpoint in {"vote", "virtues"} and not VOTING_OPEN:
+        return redirect(url_for("nominated"))
+
+    return None
+
 def compute_vote_counts():
     """
     Devuelve un dict:
@@ -161,9 +219,13 @@ def login():
         if user:
             session["user_id"] = user["id"]
             session["username"] = user["username"]
-            session["is_admin"] = user.get("is_admin", False)
+            session["is_admin"] = is_admin_user(user)
             flash("Inicio de sesión exitoso.", "success")
-            return redirect(url_for("vote"))
+            if is_admin_user(user) or VOTING_OPEN:
+                return redirect(url_for("vote"))
+
+            return redirect(url_for("nominated"))
+
         else:
             flash("Usuario o contraseña incorrectos.", "error")
 
@@ -296,7 +358,7 @@ def vote():
         accent_yellow=ACCENT_YELLOW,
         white=WHITE,
         username=session.get("username"),
-        is_admin=session.get("is_admin", False),
+        is_admin=is_admin_user(get_current_user()),
     )
 
 
@@ -337,13 +399,13 @@ def virtues():
         virtues=VIRTUES, selections=previous.get("selections", {}), editable=editable,
         submissions=submissions, max_submissions=MAX_SUBMISSIONS_PER_USER,
         voting_open=VOTING_OPEN, primary_blue=PRIMARY_BLUE, accent_yellow=ACCENT_YELLOW,
-        white=WHITE, username=user["username"], is_admin=user.get("is_admin", False))
+        white=WHITE, username=user["username"], is_admin=is_admin_user(user))
 
 
 @app.route("/admin/virtues")
 def admin_virtues():
     user = get_current_user()
-    if not user or not user.get("is_admin", False):
+    if not user or not is_admin_user(user):
         return redirect(url_for("vote"))
     ballots = load_json(VIRTUES_FILE, {"ballots": {}})["ballots"]
     counts = {name: Counter() for name in CANDIDATES}
@@ -403,7 +465,7 @@ def nominated():
         accent_yellow=ACCENT_YELLOW,
         white=WHITE,
         username=session.get("username"),
-        is_admin=session.get("is_admin", False),
+        is_admin=is_admin_user(get_current_user()),
     )
 
 
@@ -460,7 +522,7 @@ def admin_results():
 @app.route("/admin/presentation", methods=["GET", "POST"])
 def admin_presentation():
     user = get_current_user()
-    if not user or not user.get("is_admin", False):
+    if not user or not is_admin_user(user):
         flash("Acceso solo para administrador.", "error")
         return redirect(url_for("login"))
 

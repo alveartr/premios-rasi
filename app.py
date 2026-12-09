@@ -21,7 +21,7 @@ from config import (
 )
 
 app = Flask(__name__)
-app.secret_key = "cambia_esto_por_algo_secreto_y_largo"
+app.secret_key = os.environ.get("SECRET_KEY") or os.urandom(32)
 
 
 # =========================
@@ -115,62 +115,37 @@ def get_current_user():
 
 
 def is_admin_user(user):
-    return bool(
-        user and user["username"] == ADMIN_USER["username"]
-    )
+    return bool(user and user["username"] == ADMIN_USER["username"])
 
 
 @app.context_processor
 def inject_navigation_context():
     user = get_current_user()
-
-    return {
-        "username": user["username"] if user else None,
-        "is_admin": is_admin_user(user),
-        "voting_open": VOTING_OPEN,
-    }
+    can_edit = False
+    if user and VOTING_OPEN:
+        ballot = load_json(VIRTUES_FILE, {"ballots": {}})["ballots"].get(str(user["id"]), {})
+        can_edit = (user.get("submissions", 0) < MAX_SUBMISSIONS_PER_USER
+                    or ballot.get("submissions", 0) < MAX_SUBMISSIONS_PER_USER)
+    return {"username": user["username"] if user else None,
+            "is_admin": is_admin_user(user), "voting_open": VOTING_OPEN,
+            "nav_vote_label": "Votar" if can_edit else "Mis Votos"}
 
 
 @app.before_request
 def validate_access_permissions():
     endpoint = request.endpoint
-
-    admin_endpoints = {
-        "admin_results",
-        "admin_virtues",
-        "admin_presentation",
-    }
-
-    protected_endpoints = admin_endpoints | {
-        "vote",
-        "virtues",
-        "nominated",
-    }
-
-    if endpoint not in protected_endpoints:
+    admin_endpoints = {"admin_results", "admin_virtues", "admin_presentation"}
+    if endpoint not in admin_endpoints | {"vote", "virtues", "nominated"}:
         return None
-
     user = get_current_user()
-
     if not user:
         return redirect(url_for("login"))
-
     if is_admin_user(user):
         return None
-
-    if endpoint in admin_endpoints:
-        flash("Acceso exclusivo para el administrador.", "error")
-        return redirect(
-            url_for("vote" if VOTING_OPEN else "nominated")
-        )
-
-    if endpoint == "nominated" and VOTING_OPEN:
-        return redirect(url_for("vote"))
-
-    if endpoint in {"vote", "virtues"} and not VOTING_OPEN:
-        return redirect(url_for("nominated"))
-
+    if endpoint in admin_endpoints or (endpoint == "nominated" and VOTING_OPEN):
+        return redirect(url_for("vote" if VOTING_OPEN else "nominated"))
     return None
+
 
 def compute_vote_counts():
     """
@@ -221,11 +196,7 @@ def login():
             session["username"] = user["username"]
             session["is_admin"] = is_admin_user(user)
             flash("Inicio de sesión exitoso.", "success")
-            if is_admin_user(user) or VOTING_OPEN:
-                return redirect(url_for("vote"))
-
-            return redirect(url_for("nominated"))
-
+            return redirect(url_for("vote"))
         else:
             flash("Usuario o contraseña incorrectos.", "error")
 
@@ -338,7 +309,7 @@ def vote():
 
         return redirect(url_for("virtues"))
 
-    can_still_edit = submissions < MAX_SUBMISSIONS_PER_USER
+    can_still_edit = VOTING_OPEN and submissions < MAX_SUBMISSIONS_PER_USER
 
     category_data = list(enumerate(CATEGORIES))
     candidates_data = list(enumerate(CANDIDATES))
@@ -370,7 +341,7 @@ def virtues():
         return redirect(url_for("login"))
     user_id = user["id"]
     voted = {v["category_index"] for v in get_all_votes() if v["user_id"] == user_id}
-    if not set(range(len(CATEGORIES))).issubset(voted):
+    if not set(range(len(CATEGORIES))).issubset(voted) and (VOTING_OPEN or request.method == "POST"):
         flash("Primero debes votar en todas las categorías.", "info")
         return redirect(url_for("vote"))
     data = load_json(VIRTUES_FILE, {"ballots": {}})

@@ -15,7 +15,7 @@ CATEGORIES = [
     "El(la) que siempre está conectado(a)",
     "El(la) más teatral",
     "El(la) más ingenioso(a)",
-    "El(la) más zen",
+    "El(la) de mayor calidad humana",
 ]
 
 CATEGORY_DESCRIPTIONS = [
@@ -27,7 +27,7 @@ CATEGORY_DESCRIPTIONS = [
     "Nunca suelta el celular, ni para lavarse las manos.",
     "Cada reacción merece un escenario, un reflector y un aplauso.",
     "Siempre encuentra una solución, aunque nadie haya entendido el problema.",
-    "Siempre en calma. Se impacienta más una foto.",
+    "Su manera de tratar a los demás hace que trabajar a su lado sea un privilegio.",
 ]
 
 # CANDIDATOS (cámbialos aquí por nombres reales)

@@ -13,7 +13,7 @@ CATEGORIES = [
     "El(la) más buena vibra",
     "El(la) más fotogénico(a)",
     "El(la) que siempre está conectado(a)",
-    "El(la) más dramático(a)",
+    "El(la) más teatral",
     "El(la) más ingenioso(a)",
     "El(la) más zen",
 ]
@@ -25,7 +25,7 @@ CATEGORY_DESCRIPTIONS = [
     "La energía que necesitas cuando el día va cuesta arriba.",
     "No es tan agraciado(a) pero siempre sale bien en las fotos.",
     "Nunca suelta el celular, ni para lavarse las manos.",
-    "Un pequeño inconveniente puede convertirse en una serie de Netflix.",
+    "Cada reacción merece un escenario, un reflector y un aplauso.",
     "Siempre encuentra una solución, aunque nadie haya entendido el problema.",
     "Siempre en calma. Se impacienta más una foto.",
 ]
